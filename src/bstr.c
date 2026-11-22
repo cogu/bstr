@@ -33,7 +33,6 @@
 //////////////////////////////////////////////////////////////////////////////
 static void bstr_set_error(bstr_context_t *ctx, bstr_error_t error_code);
 static const uint8_t *bstr_parse_number_int(bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, bstr_number_t *number);
-static adt_error_t bstr_append_code_point(adt_str_t *str, uint32_t code_point);
 static int32_t bstr_utf8_sequence_size(const uint8_t *begin, const uint8_t *end);
 
 //////////////////////////////////////////////////////////////////////////////
@@ -547,7 +546,7 @@ const uint8_t *bstr_parse_json_string_literal(bstr_context_t *ctx, const uint8_t
                goto parse_error;
             }
 
-            result = bstr_append_code_point(&parsed, code_point);
+            result = adt_str_push_code_point(&parsed, code_point);
             if (result != ADT_NO_ERROR)
             {
                error = BSTR_MEM_ERROR;
@@ -692,49 +691,17 @@ int bstr_pred_is_nonzero_digit(int c)
 
 int bstr_pred_is_control_char(int c)
 {
-   return (c < 32);
+   return (c >= 0) && (c < 32);
 }
 
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
-static adt_error_t bstr_append_code_point(adt_str_t *str, uint32_t code_point)
-{
-   uint8_t encoded[4];
-   int32_t size;
-
-   if (code_point <= 0x7fu)
-   {
-      return adt_str_push(str, (int) code_point);
-   }
-   if (code_point <= 0x7ffu)
-   {
-      encoded[0] = (uint8_t) (0xc0u | (code_point >> 6));
-      encoded[1] = (uint8_t) (0x80u | (code_point & 0x3fu));
-      size = 2;
-   }
-   else if (code_point <= 0xffffu)
-   {
-      encoded[0] = (uint8_t) (0xe0u | (code_point >> 12));
-      encoded[1] = (uint8_t) (0x80u | ((code_point >> 6) & 0x3fu));
-      encoded[2] = (uint8_t) (0x80u | (code_point & 0x3fu));
-      size = 3;
-   }
-   else
-   {
-      encoded[0] = (uint8_t) (0xf0u | (code_point >> 18));
-      encoded[1] = (uint8_t) (0x80u | ((code_point >> 12) & 0x3fu));
-      encoded[2] = (uint8_t) (0x80u | ((code_point >> 6) & 0x3fu));
-      encoded[3] = (uint8_t) (0x80u | (code_point & 0x3fu));
-      size = 4;
-   }
-   return adt_str_append_bstr(str, encoded, encoded + size);
-}
-
 static int32_t bstr_utf8_sequence_size(const uint8_t *begin, const uint8_t *end)
 {
    const uint8_t lead = begin[0];
    int32_t size;
+   int32_t check_len;
    int32_t index;
 
    if ((lead >= 0xc2u) && (lead <= 0xdfu))
@@ -754,23 +721,27 @@ static int32_t bstr_utf8_sequence_size(const uint8_t *begin, const uint8_t *end)
       return 0;
    }
 
-   if ((end - begin) < size)
-   {
-      return -1;
-   }
-   for (index = 1; index < size; index++)
+   check_len = ((end - begin) < size) ? (int32_t) (end - begin) : size;
+   for (index = 1; index < check_len; index++)
    {
       if ((begin[index] & 0xc0u) != 0x80u)
       {
          return 0;
       }
+      if (index == 1)
+      {
+         if (((lead == 0xe0u) && (begin[1] < 0xa0u)) ||
+             ((lead == 0xedu) && (begin[1] > 0x9fu)) ||
+             ((lead == 0xf0u) && (begin[1] < 0x90u)) ||
+             ((lead == 0xf4u) && (begin[1] > 0x8fu)))
+         {
+            return 0;
+         }
+      }
    }
-   if (((lead == 0xe0u) && (begin[1] < 0xa0u)) ||
-       ((lead == 0xedu) && (begin[1] > 0x9fu)) ||
-       ((lead == 0xf0u) && (begin[1] < 0x90u)) ||
-       ((lead == 0xf4u) && (begin[1] > 0x8fu)))
+   if ((end - begin) < size)
    {
-      return 0;
+      return -1;
    }
    return size;
 }

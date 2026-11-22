@@ -60,6 +60,7 @@ static void test_bstr_rstrip(CuTest* tc);
 static void test_bstr_parse_json_string_literal_empty(CuTest* tc);
 static void test_bstr_parse_json_string_literal_ascii(CuTest* tc);
 static void test_bstr_parse_json_string_literal_escapeChars(CuTest* tc);
+static void test_bstr_parse_json_string_literal_utf8_edge_cases(CuTest* tc);
 static void test_bstr_parse_double(CuTest* tc);
 
 
@@ -112,6 +113,7 @@ CuSuite* testsuite_bstr(void)
    SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_empty);
    SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_ascii);
    SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_escapeChars);
+   SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_utf8_edge_cases);
    SUITE_ADD_TEST(suite, test_bstr_parse_double);
 
 
@@ -925,4 +927,69 @@ static void test_bstr_parse_double(CuTest* tc)
    CuAssertConstPtrEquals(tc, end, result);
    CuAssertDblEquals(tc, -100.123, value, delta);
 
+}
+
+static void test_bstr_parse_json_string_literal_utf8_edge_cases(CuTest* tc)
+{
+   bstr_context_t ctx;
+   adt_str_t *str;
+   const uint8_t *result;
+
+   bstr_context_create(&ctx);
+
+   // Negative values are not ASCII control characters
+   CuAssertFalse(tc, bstr_pred_is_control_char(-1));
+   CuAssertFalse(tc, bstr_pred_is_control_char(-61));
+
+   // Escaped NUL (\u0000) preserves embedded zero byte and ASCII encoding
+   {
+      const char input[] = "\"a\\u0000b\"";
+      const uint8_t expected[] = {'a', 0x00u, 'b'};
+      str = adt_str_new();
+      result = bstr_parse_json_string_literal(&ctx, (const uint8_t*) input,
+         (const uint8_t*) input + strlen(input), str);
+      CuAssertConstPtrEquals(tc, (const uint8_t*) input + strlen(input), result);
+      CuAssertIntEquals(tc, 3, adt_str_size(str));
+      CuAssertIntEquals(tc, 3, adt_str_length(str));
+      CuAssertIntEquals(tc, ADT_STR_ENCODING_ASCII, adt_str_getEncoding(str));
+      CuAssertIntEquals(tc, 0, memcmp(adt_str_data(str), expected, sizeof(expected)));
+      adt_str_delete(str);
+   }
+
+   // Highest Unicode scalar value U+10FFFF via surrogate pair switches encoding to UTF-8
+   {
+      const char input[] = "\"\\uDBFF\\uDFFF\"";
+      const uint8_t expected[] = {0xF4u, 0x8Fu, 0xBFu, 0xBFu};
+      str = adt_str_new();
+      result = bstr_parse_json_string_literal(&ctx, (const uint8_t*) input,
+         (const uint8_t*) input + strlen(input), str);
+      CuAssertConstPtrEquals(tc, (const uint8_t*) input + strlen(input), result);
+      CuAssertIntEquals(tc, 4, adt_str_size(str));
+      CuAssertIntEquals(tc, 1, adt_str_length(str));
+      CuAssertIntEquals(tc, ADT_STR_ENCODING_UTF8, adt_str_getEncoding(str));
+      CuAssertIntEquals(tc, 0, memcmp(adt_str_data(str), expected, sizeof(expected)));
+      adt_str_delete(str);
+   }
+
+   // Truncated but already-invalid UTF-8 prefix returns BSTR_INVALID_CHARACTER_ERROR
+   {
+      const uint8_t bad_prefix[] = {'"', 0xE0u, 0x80u};
+      str = adt_str_new();
+      bstr_context_clear_error(&ctx);
+      result = bstr_parse_json_string_literal(&ctx, bad_prefix, bad_prefix + sizeof(bad_prefix), str);
+      CuAssertConstPtrEquals(tc, NULL, result);
+      CuAssertUIntEquals(tc, BSTR_INVALID_CHARACTER_ERROR, bstr_context_last_error(&ctx));
+      adt_str_delete(str);
+   }
+
+   // Valid truncated UTF-8 prefix at end of buffer returns BSTR_PREMATURE_END_OF_BUFFER_ERROR
+   {
+      const uint8_t trunc_valid[] = {'"', 0xE2u, 0x82u};
+      str = adt_str_new();
+      bstr_context_clear_error(&ctx);
+      result = bstr_parse_json_string_literal(&ctx, trunc_valid, trunc_valid + sizeof(trunc_valid), str);
+      CuAssertConstPtrEquals(tc, NULL, result);
+      CuAssertUIntEquals(tc, BSTR_PREMATURE_END_OF_BUFFER_ERROR, bstr_context_last_error(&ctx));
+      adt_str_delete(str);
+   }
 }
