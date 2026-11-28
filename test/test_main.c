@@ -1,41 +1,40 @@
 /*****************************************************************************
-* \file      test_main.c
-* \author    Conny Gustafsson
-* \date      2017-08-04
-* \brief     Unit test entry point
-*
-* Copyright (c) 2017-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
-#include <stdio.h>
+ * \file      test_main.c
+ * \author    Conny Gustafsson
+ * \date      2017-08-04
+ * \brief     Unit test entry point
+ *
+ * Copyright (c) 2017-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #include "CuTest.h"
+#include <stdio.h>
 
 
-CuSuite* testsuite_bstr(void);
+CuSuite *testsuite_bstr(void);
 
 
-void streambuf_lock(void){}
-void streambuf_unlock(void){}
+void streambuf_lock(void) {}
+void streambuf_unlock(void) {}
 
 void RunAllTests(void)
 {
-   CuString *output = CuStringNew();
-   CuSuite* suite = CuSuiteNew();
+  CuString *output = CuStringNew();
+  CuSuite *suite = CuSuiteNew();
 
-   CuSuiteAddSuite(suite, testsuite_bstr());
+  CuSuiteAddSuite(suite, testsuite_bstr());
 
-   CuSuiteRun(suite);
-   CuSuiteSummary(suite, output);
-   CuSuiteDetails(suite, output);
-   printf("%s\n", output->buffer);
-   CuSuiteDelete(suite);
-   CuStringDelete(output);
-
+  CuSuiteRun(suite);
+  CuSuiteSummary(suite, output);
+  CuSuiteDetails(suite, output);
+  printf("%s\n", output->buffer);
+  CuSuiteDelete(suite);
+  CuStringDelete(output);
 }
 
 int main(void)
 {
-   RunAllTests();
-   return 0;
+  RunAllTests();
+  return 0;
 }

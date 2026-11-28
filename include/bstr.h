@@ -1,22 +1,22 @@
 /*****************************************************************************
-* \file      bstr.h
-* \author    Conny Gustafsson
-* \date      2017-08-04
-* \brief     Bounded strings library
-*
-* Copyright (c) 2017-2026 Conny Gustafsson
-* SPDX-License-Identifier: MIT
-* See LICENSE in project root for full license terms.
-******************************************************************************/
+ * \file      bstr.h
+ * \author    Conny Gustafsson
+ * \date      2017-08-04
+ * \brief     Bounded strings library
+ *
+ * Copyright (c) 2017-2026 Conny Gustafsson
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in project root for full license terms.
+ ******************************************************************************/
 #ifndef BSTR_H
 #define BSTR_H
 
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include <stdint.h>
-#include <stdbool.h>
 #include "adt_str.h"
+#include <stdbool.h>
+#include <stdint.h>
 
 //////////////////////////////////////////////////////////////////////////////
 // PUBLIC CONSTANTS AND DATA TYPES
@@ -24,27 +24,27 @@
 
 typedef struct bstr_number_tag
 {
-   uint32_t integer;
-   int32_t fraction;
-   int32_t exponent;
-   bool has_integer;
-   bool has_fraction;
-   bool has_exponent;
-   bool is_negative;
+  uint32_t integer;
+  int32_t fraction;
+  int32_t exponent;
+  bool has_integer;
+  bool has_fraction;
+  bool has_exponent;
+  bool is_negative;
 } bstr_number_t;
 
 typedef int32_t bstr_error_t;
-#define BSTR_NO_ERROR                       ((bstr_error_t) 0)
-#define BSTR_PARSE_ERROR                    ((bstr_error_t) 1)
-#define BSTR_NUMBER_TOO_LARGE_ERROR         ((bstr_error_t) 2)
-#define BSTR_PREMATURE_END_OF_BUFFER_ERROR  ((bstr_error_t) 3)
-#define BSTR_INVALID_CHARACTER_ERROR        ((bstr_error_t) 4)
-#define BSTR_MEM_ERROR                      ((bstr_error_t) 5)
+#define BSTR_NO_ERROR ((bstr_error_t)0)
+#define BSTR_PARSE_ERROR ((bstr_error_t)1)
+#define BSTR_NUMBER_TOO_LARGE_ERROR ((bstr_error_t)2)
+#define BSTR_PREMATURE_END_OF_BUFFER_ERROR ((bstr_error_t)3)
+#define BSTR_INVALID_CHARACTER_ERROR ((bstr_error_t)4)
+#define BSTR_MEM_ERROR ((bstr_error_t)5)
 
 
 typedef struct bstr_context_tag
 {
-   bstr_error_t last_error;
+  bstr_error_t last_error;
 } bstr_context_t;
 
 
@@ -104,7 +104,7 @@ void bstr_context_clear_error(bstr_context_t *ctx);
  * \return A null-terminated copy, or NULL for an invalid or empty range or if
  * allocation fails. The caller must release the returned string with free().
  */
-char* bstr_make_cstr(const uint8_t *begin, const uint8_t *end);
+char *bstr_make_cstr(const uint8_t *begin, const uint8_t *end);
 
 /**
  * \brief Copies a bounded string into a padded region of a new buffer.
@@ -119,7 +119,8 @@ char* bstr_make_cstr(const uint8_t *begin, const uint8_t *end);
  * \return A newly allocated buffer, or NULL for invalid input or if allocation
  * fails. The caller must release the returned buffer with free().
  */
-char* bstr_make_cstr_with_padding(const uint8_t *begin, const uint8_t *end, uint16_t padding_left, uint16_t padding_right);
+char *bstr_make_cstr_with_padding(
+  const uint8_t *begin, const uint8_t *end, uint16_t padding_left, uint16_t padding_right);
 
 /**
  * \brief Finds the first occurrence of a byte in a bounded range.
@@ -144,7 +145,8 @@ const uint8_t *bstr_find_byte(const uint8_t *begin, const uint8_t *end, uint8_t 
  * \return A pointer to the matching right byte, begin if the pair is not
  * closed before end, or NULL if the range does not start with left.
  */
-const uint8_t *bstr_match_pair(const uint8_t *begin, const uint8_t *end, uint8_t left, uint8_t right, uint8_t escape_char);
+const uint8_t *bstr_match_pair(
+  const uint8_t *begin, const uint8_t *end, uint8_t left, uint8_t right, uint8_t escape_char);
 
 /**
  * \brief Matches a bounded string at the start of another bounded range.
@@ -156,7 +158,8 @@ const uint8_t *bstr_match_pair(const uint8_t *begin, const uint8_t *end, uint8_t
  * \return A pointer immediately after the match, NULL on a byte mismatch or
  * invalid range, or begin if the input ends before the string is fully matched.
  */
-const uint8_t *bstr_match_bstr(const uint8_t *begin, const uint8_t *end, const uint8_t *str_begin, const uint8_t *str_end);
+const uint8_t *bstr_match_bstr(
+  const uint8_t *begin, const uint8_t *end, const uint8_t *str_begin, const uint8_t *str_end);
 
 /**
  * \brief Matches a null-terminated C string at the start of a bounded range.
@@ -178,7 +181,7 @@ const uint8_t *bstr_match_cstr(const uint8_t *begin, const uint8_t *end, const c
  * \return A pointer after the parsed prefix, begin if no conversion is
  * possible, or NULL if conversion does not produce a valid position.
  */
-const uint8_t* bstr_parse_double(const uint8_t* begin, const uint8_t* end, double* data);
+const uint8_t *bstr_parse_double(const uint8_t *begin, const uint8_t *end, double *data);
 
 /**
  * \brief Parses a long integer using C base-prefix rules.
@@ -200,7 +203,7 @@ const uint8_t *bstr_parse_long(const uint8_t *begin, const uint8_t *end, long *d
  * \return A pointer after the parsed prefix, begin if no conversion is
  * possible, or NULL if conversion does not produce a valid position.
  */
-const uint8_t* bstr_parse_long_long(const uint8_t* begin, const uint8_t* end, long long* data);
+const uint8_t *bstr_parse_long_long(const uint8_t *begin, const uint8_t *end, long long *data);
 
 /**
  * \brief Parses an unsigned long integer in the requested base.
@@ -226,7 +229,8 @@ const uint8_t *bstr_parse_unsigned_long(const uint8_t *begin, const uint8_t *end
  * \return A pointer after the parsed prefix, begin if no conversion is
  * possible, or NULL if conversion does not produce a valid position.
  */
-const uint8_t* bstr_parse_unsigned_long_long(const uint8_t* begin, const uint8_t* end, uint8_t base, unsigned long long* data);
+const uint8_t *bstr_parse_unsigned_long_long(
+  const uint8_t *begin, const uint8_t *end, uint8_t base, unsigned long long *data);
 
 /**
  * \brief Parses the integer component of a JSON number.
@@ -239,7 +243,8 @@ const uint8_t* bstr_parse_unsigned_long_long(const uint8_t* begin, const uint8_t
  * \param number Receives the parsed number fields.
  * \return A pointer after the parsed integer component, or NULL on error.
  */
-const uint8_t *bstr_parse_json_number(bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, bstr_number_t *number);
+const uint8_t *bstr_parse_json_number(
+  bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, bstr_number_t *number);
 
 /**
  * \brief Parses and decodes an RFC 8259 JSON string literal.
@@ -254,7 +259,8 @@ const uint8_t *bstr_parse_json_number(bstr_context_t *ctx, const uint8_t *begin,
  * \return A pointer immediately after the closing quotation mark, or NULL on
  * invalid input, premature end of input, or allocation failure.
  */
-const uint8_t *bstr_parse_json_string_literal(bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, adt_str_t *str);
+const uint8_t *bstr_parse_json_string_literal(
+  bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, adt_str_t *str);
 
 /**
  * \brief Finds the first line-feed byte in a bounded range.
@@ -286,7 +292,7 @@ const uint8_t *bstr_skip_forward_while(const uint8_t *begin, const uint8_t *end,
  * \return The new exclusive end position after matching suffix bytes have been
  * skipped, or begin if the entire range matches or the range is empty.
  */
-const uint8_t *bstr_skip_backward_while(const uint8_t *begin, const uint8_t *end, int (*predicate)(int c) );
+const uint8_t *bstr_skip_backward_while(const uint8_t *begin, const uint8_t *end, int (*predicate)(int c));
 
 /**
  * \brief Skips whitespace at the beginning of a bounded range.
@@ -363,4 +369,4 @@ int bstr_pred_is_nonzero_digit(int c);
  */
 int bstr_pred_is_control_char(int c);
 
-#endif //BSTR_H
+#endif // BSTR_H
