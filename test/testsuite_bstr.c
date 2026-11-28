@@ -19,9 +19,6 @@
 #include <string.h>
 #include "CuTest.h"
 #include "bstr.h"
-#ifdef MEM_LEAK_CHECK
-#include "CMemLeak.h"
-#endif
 
 
 //////////////////////////////////////////////////////////////////////////////

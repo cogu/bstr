@@ -25,7 +25,6 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     endif()
 
     option(UNIT_TEST "Unit Test Build" OFF)
-    option(LEAK_CHECK "Memory Leak Detection" OFF)
     option(BSTR_ENABLE_CLANG_TIDY "Enable clang-tidy static analysis" OFF)
 endif()
 
@@ -66,10 +65,6 @@ if (UNIT_TEST)
     message(STATUS "UNIT_TEST=${UNIT_TEST} (BSTR)")
 endif()
 
-if (LEAK_CHECK)
-    message(STATUS "LEAK_CHECK=${LEAK_CHECK} (BSTR)")
-endif()
-
 ### Library bstr
 set (BSTR_HEADER_LIST
     ${CMAKE_CURRENT_SOURCE_DIR}/include/bstr.h
@@ -81,10 +76,6 @@ set (BSTR_SOURCE_LIST
 
 add_library(bstr ${BSTR_HEADER_LIST} ${BSTR_SOURCE_LIST})
 
-if (LEAK_CHECK)
-    target_compile_definitions(bstr PRIVATE MEM_LEAK_CHECK)
-    target_link_libraries(bstr PRIVATE cutil)
-endif()
 target_link_libraries(bstr PUBLIC adt)
 target_include_directories(bstr PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 ###
@@ -116,11 +107,6 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
                                 "${CMAKE_CURRENT_SOURCE_DIR}/include"
                                 )
         target_compile_definitions(bstr_unit PRIVATE UNIT_TEST)
-
-        if (LEAK_CHECK)
-            target_compile_definitions(bstr_unit PRIVATE MEM_LEAK_CHECK)
-            target_link_libraries(bstr_unit PRIVATE cutil)
-        endif()
 
         enable_testing()
         add_test(NAME bstr_unit COMMAND bstr_unit)

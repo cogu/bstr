@@ -105,7 +105,6 @@ ctest --test-dir build-test --output-on-failure
 | CMake Option | Usage | Default | Description |
 |---|---|---|---|
 | `UNIT_TEST` | `-DUNIT_TEST=ON` | `OFF` | Enables building the unit test executable (`bstr_unit`) |
-| `LEAK_CHECK` | `-DLEAK_CHECK=ON` | `OFF` | Enables memory leak detection via CMemLeak |
 | `BSTR_SANITIZERS` | `-DBSTR_SANITIZERS=address,undefined` | `""` | Enables compiler sanitizers (GCC or Clang) |
 | `BSTR_CLANG_VERSION` | `-DBSTR_CLANG_VERSION=21` | `""` | Pin Clang/clang-tidy major version (toolchain) |
 | `BSTR_ENABLE_CLANG_TIDY` | `-DBSTR_ENABLE_CLANG_TIDY=ON` | `OFF` | Enables clang-tidy static analysis |
