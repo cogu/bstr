@@ -7,17 +7,23 @@ on:
 jobs:
   build:
     name: build (${{ matrix.name }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: GCC
+            os: ubuntu-latest
             cc: gcc
             cxx: g++
           - name: Clang
+            os: ubuntu-latest
             cc: clang
             cxx: clang++
+          - name: MSVC
+            os: windows-latest
+            cc: cl
+            cxx: cl
     env:
       CC: ${{ matrix.cc }}
       CXX: ${{ matrix.cxx }}
@@ -27,7 +33,7 @@ jobs:
       uses: actions/checkout@v4
       with:
         repository: cogu/adt
-        ref: v0.3.7
+        ref: v0.3.10
         path: adt
 
     - name: checkout cutil
@@ -46,9 +52,9 @@ jobs:
       working-directory: main
 
     - name: build
-      run: cmake --build build --target bstr_unit
+      run: cmake --build build --config Debug --target bstr_unit
       working-directory: main
 
     - name: test
-      run: ctest --test-dir build --output-on-failure
+      run: ctest --test-dir build --output-on-failure -C Debug
       working-directory: main
