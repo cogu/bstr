@@ -58,11 +58,16 @@ First, clone this repository and its dependencies into a common directory (such 
 On Windows, use a Native Tools Command Prompt from your Visual Studio installation. It includes a CMake binary that selects the appropriate compiler version by default.
 
 
-### Using CMake Presets (Clang 18 + Ninja)
+### Using CMake Presets (Clang + Ninja)
+
+The presets use `cmake/clang-toolchain.cmake` to auto-detect Clang (`clang-22`, `clang-21`, or `clang`) and the matching `clang-tidy` version. Pass `-DBSTR_CLANG_VERSION=21` (or `22`) to pin a specific major version.
 
 ```bash
 # Run unit tests
 cmake --preset clang-test && cmake --build --preset clang-test && ctest --preset clang-test
+
+# Pin a specific Clang version (for example: Clang 21)
+cmake --preset clang-test -DBSTR_CLANG_VERSION=21
 
 # Address and Undefined Behavior Sanitizers (ASan + UBSan)
 cmake --preset clang-asan && cmake --build --preset clang-asan && ctest --preset clang-asan
@@ -102,4 +107,6 @@ ctest --test-dir build-test --output-on-failure
 | `UNIT_TEST` | `-DUNIT_TEST=ON` | `OFF` | Enables building the unit test executable (`bstr_unit`) |
 | `LEAK_CHECK` | `-DLEAK_CHECK=ON` | `OFF` | Enables memory leak detection via CMemLeak |
 | `BSTR_SANITIZERS` | `-DBSTR_SANITIZERS=address,undefined` | `""` | Enables compiler sanitizers (GCC or Clang) |
+| `BSTR_CLANG_VERSION` | `-DBSTR_CLANG_VERSION=21` | `""` | Pin Clang/clang-tidy major version (toolchain) |
+| `BSTR_ENABLE_CLANG_TIDY` | `-DBSTR_ENABLE_CLANG_TIDY=ON` | `OFF` | Enables clang-tidy static analysis |
 | `ENABLE_MSVC_ANALYZE` | `-DENABLE_MSVC_ANALYZE=ON` | `OFF` | Enables MSVC static code analysis (`/analyze`) |

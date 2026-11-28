@@ -639,7 +639,7 @@ static void test_bstr_parse_json_number_single_digit_int(CuTest* tc)
       char msg[32];
       bstr_number_t number;
       sprintf(msg, "i=%d", i);
-      test_data[0] = '0' + i;
+      test_data[0] = (char) ('0' + i);
       result = bstr_parse_json_number(&ctx, begin, end, &number);
       CuAssertConstPtrEquals_Msg(tc, msg, end, result);
       CuAssert(tc, msg, number.has_integer);

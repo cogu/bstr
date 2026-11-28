@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.28)
 
 project(bstr LANGUAGES C VERSION 0.3.0)
 
@@ -26,6 +26,28 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
 
     option(UNIT_TEST "Unit Test Build" OFF)
     option(LEAK_CHECK "Memory Leak Detection" OFF)
+    option(BSTR_ENABLE_CLANG_TIDY "Enable clang-tidy static analysis" OFF)
+endif()
+
+if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME AND BSTR_ENABLE_CLANG_TIDY AND NOT CMAKE_C_CLANG_TIDY)
+    set(_bstr_tidy_candidates)
+    if(BSTR_CLANG_VERSION)
+        list(APPEND _bstr_tidy_candidates "clang-tidy-${BSTR_CLANG_VERSION}")
+    else()
+        if(CMAKE_C_COMPILER_ID MATCHES "Clang" AND CMAKE_C_COMPILER_VERSION MATCHES "^([0-9]+)")
+            list(APPEND _bstr_tidy_candidates "clang-tidy-${CMAKE_MATCH_1}")
+        endif()
+        list(APPEND _bstr_tidy_candidates clang-tidy-22 clang-tidy-21 clang-tidy)
+        list(REMOVE_DUPLICATES _bstr_tidy_candidates)
+    endif()
+
+    find_program(BSTR_CLANG_TIDY_EXECUTABLE NAMES ${_bstr_tidy_candidates})
+    if(NOT BSTR_CLANG_TIDY_EXECUTABLE)
+        message(FATAL_ERROR "BSTR_ENABLE_CLANG_TIDY is ON, but no matching clang-tidy executable was found (searched: ${_bstr_tidy_candidates}).")
+    endif()
+
+    message(STATUS "Using clang-tidy: ${BSTR_CLANG_TIDY_EXECUTABLE}")
+    set(CMAKE_C_CLANG_TIDY "${BSTR_CLANG_TIDY_EXECUTABLE}")
 endif()
 
 set(BSTR_SANITIZERS "" CACHE STRING "Comma-separated sanitizers to enable (for example: address,undefined or thread)")
