@@ -140,6 +140,20 @@ const uint8_t *bstr_find_byte(const uint8_t *begin, const uint8_t *end, uint8_t 
   return end;
 }
 
+size_t bstr_strlen(const char *str, size_t max_len)
+{
+  if ((str == NULL) || (max_len == 0u))
+  {
+    return 0u;
+  }
+  const uint8_t *begin = (const uint8_t *)str;
+  const uintptr_t addr = (uintptr_t)begin;
+  const size_t avail = (size_t)(UINTPTR_MAX - addr);
+  const size_t clamped = (max_len > avail) ? avail : max_len;
+  const uint8_t *found = bstr_find_byte(begin, begin + clamped, 0u);
+  return (found != NULL) ? (size_t)(found - begin) : 0u;
+}
+
 const uint8_t *bstr_match_pair(
   const uint8_t *begin, const uint8_t *end, uint8_t left, uint8_t right, uint8_t escape_char)
 {

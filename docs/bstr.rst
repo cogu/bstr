@@ -23,6 +23,8 @@ Functions to search for individual bytes, delimiters, paired enclosing character
 
 .. doxygenfunction:: bstr_find_byte
 
+.. doxygenfunction:: bstr_strlen
+
 .. doxygenfunction:: bstr_match_pair
 
 .. doxygenfunction:: bstr_match_bstr

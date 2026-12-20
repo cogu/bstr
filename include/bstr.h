@@ -16,6 +16,7 @@
 //////////////////////////////////////////////////////////////////////////////
 #include "adt_str.h"
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 //////////////////////////////////////////////////////////////////////////////
@@ -132,6 +133,19 @@ char *bstr_make_cstr_with_padding(
  * NULL if begin is after end.
  */
 const uint8_t *bstr_find_byte(const uint8_t *begin, const uint8_t *end, uint8_t byte);
+
+/**
+ * \brief Computes the length of a C string without scanning past max_len bytes.
+ *
+ * Equivalent to POSIX strnlen(), implemented in portable C99 on top of
+ * bstr_find_byte().
+ *
+ * \param str Pointer to a character buffer, or NULL.
+ * \param max_len Maximum number of bytes to inspect.
+ * \return Number of bytes before the first '\\0', or max_len if no '\\0' is
+ * found within the first max_len bytes, or 0 if str is NULL.
+ */
+size_t bstr_strlen(const char *str, size_t max_len);
 
 /**
  * \brief Finds the matching closing byte for a nested pair.

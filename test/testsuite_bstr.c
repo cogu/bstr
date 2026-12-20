@@ -31,6 +31,7 @@
 static void test_bstr_make_cstr(CuTest *tc);
 static void test_bstr_make_cstr_with_padding(CuTest *tc);
 static void test_bstr_find_byte(CuTest *tc);
+static void test_bstr_strlen(CuTest *tc);
 static void test_bstr_match_pair(CuTest *tc);
 static void test_bstr_match_string(CuTest *tc);
 static void test_bstr_parse_long(CuTest *tc);
@@ -82,6 +83,7 @@ CuSuite *testsuite_bstr(void)
   SUITE_ADD_TEST(suite, test_bstr_make_cstr);
   SUITE_ADD_TEST(suite, test_bstr_make_cstr_with_padding);
   SUITE_ADD_TEST(suite, test_bstr_find_byte);
+  SUITE_ADD_TEST(suite, test_bstr_strlen);
   SUITE_ADD_TEST(suite, test_bstr_match_pair);
   SUITE_ADD_TEST(suite, test_bstr_match_string);
   SUITE_ADD_TEST(suite, test_bstr_parse_long);
@@ -164,6 +166,25 @@ static void test_bstr_find_byte(CuTest *tc)
   CuAssertConstPtrEquals(tc, end, bstr_find_byte(begin, end, 'z'));
   CuAssertConstPtrEquals(tc, begin, bstr_find_byte(begin, begin, 'a'));
   CuAssertConstPtrEquals(tc, NULL, bstr_find_byte(end, begin, 'a'));
+}
+
+static void test_bstr_strlen(CuTest *tc)
+{
+  const char empty[] = "";
+  const char hello[] = "hello";
+  const char unterminated[4] = {'A', 'B', 'C', 'D'};
+  const char embedded_nul[] = {'x', 'y', '\0', 'z'};
+
+  CuAssertULIntEquals(tc, 0u, bstr_strlen(NULL, 10u));
+  CuAssertULIntEquals(tc, 0u, bstr_strlen(hello, 0u));
+  CuAssertULIntEquals(tc, 0u, bstr_strlen(empty, 10u));
+  CuAssertULIntEquals(tc, 5u, bstr_strlen(hello, 10u));
+  CuAssertULIntEquals(tc, 5u, bstr_strlen(hello, 5u));
+  CuAssertULIntEquals(tc, 3u, bstr_strlen(hello, 3u));
+  CuAssertULIntEquals(tc, 4u, bstr_strlen(unterminated, sizeof(unterminated)));
+  CuAssertULIntEquals(tc, 2u, bstr_strlen(unterminated, 2u));
+  CuAssertULIntEquals(tc, 2u, bstr_strlen(embedded_nul, sizeof(embedded_nul)));
+  CuAssertULIntEquals(tc, 5u, bstr_strlen(hello, SIZE_MAX));
 }
 
 static void test_bstr_match_pair(CuTest *tc)
