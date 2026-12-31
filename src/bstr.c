@@ -14,8 +14,6 @@
 #include "bstr.h"
 #include <assert.h>
 #include <ctype.h>
-#include <malloc.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -30,7 +28,9 @@
 static void bstr_set_error(bstr_context_t *ctx, bstr_error_t error_code);
 static const uint8_t *bstr_parse_number_int(
   bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, bstr_number_t *number);
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 static int32_t bstr_utf8_sequence_size(const uint8_t *begin, const uint8_t *end);
+#endif
 
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE VARIABLES
@@ -61,6 +61,7 @@ void bstr_context_create(bstr_context_t *self)
 
 void bstr_context_destroy(bstr_context_t *self) { (void)self; }
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 bstr_context_t *bstr_context_new(void)
 {
   bstr_context_t *self = (bstr_context_t *)malloc(sizeof(bstr_context_t));
@@ -79,12 +80,13 @@ void bstr_context_delete(bstr_context_t *self)
     free(self);
   }
 }
+#endif
 
 bstr_error_t bstr_context_last_error(bstr_context_t *ctx) { return ctx->last_error; }
 
 void bstr_context_clear_error(bstr_context_t *ctx) { ctx->last_error = BSTR_NO_ERROR; }
 
-
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 char *bstr_make_cstr(const uint8_t *begin, const uint8_t *end)
 {
   if ((begin != NULL) && (end != NULL) && (begin < end))
@@ -120,6 +122,7 @@ char *bstr_make_cstr_with_padding(
   }
   return NULL;
 }
+#endif
 
 const uint8_t *bstr_find_byte(const uint8_t *begin, const uint8_t *end, uint8_t byte)
 {
@@ -446,6 +449,7 @@ const uint8_t *bstr_parse_json_number(
   return next;
 }
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 const uint8_t *bstr_parse_json_string_literal(
   bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, adt_str_t *str)
 {
@@ -647,6 +651,7 @@ parse_error:
   bstr_set_error(ctx, error);
   return NULL;
 }
+#endif
 
 const uint8_t *bstr_find_line_feed(const uint8_t *begin, const uint8_t *end)
 {
@@ -726,6 +731,7 @@ int bstr_pred_is_control_char(int c) { return (c >= 0) && (c < 32); }
 //////////////////////////////////////////////////////////////////////////////
 // PRIVATE FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 static int32_t bstr_utf8_sequence_size(const uint8_t *begin, const uint8_t *end)
 {
   const uint8_t lead = begin[0];
@@ -772,6 +778,7 @@ static int32_t bstr_utf8_sequence_size(const uint8_t *begin, const uint8_t *end)
   }
   return size;
 }
+#endif
 
 void bstr_set_error(bstr_context_t *ctx, bstr_error_t error_code) { ctx->last_error = error_code; }
 

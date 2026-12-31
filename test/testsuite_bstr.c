@@ -28,8 +28,6 @@
 //////////////////////////////////////////////////////////////////////////////
 // LOCAL FUNCTION PROTOTYPES
 //////////////////////////////////////////////////////////////////////////////
-static void test_bstr_make_cstr(CuTest *tc);
-static void test_bstr_make_cstr_with_padding(CuTest *tc);
 static void test_bstr_find_byte(CuTest *tc);
 static void test_bstr_strlen(CuTest *tc);
 static void test_bstr_match_pair(CuTest *tc);
@@ -37,14 +35,6 @@ static void test_bstr_match_string(CuTest *tc);
 static void test_bstr_parse_long(CuTest *tc);
 static void test_bstr_find_line_feed_and_strip(CuTest *tc);
 static void test_bstr_predicates(CuTest *tc);
-static void test_bstr_parse_json_string_literal_invalid(CuTest *tc);
-static void test_bstr_parse_json_string_literal_all_short_escapes(CuTest *tc);
-static void test_bstr_parse_json_string_literal_stops_after_closing_quote(CuTest *tc);
-static void test_bstr_parse_json_string_literal_unicode_bmp(CuTest *tc);
-static void test_bstr_parse_json_string_literal_unicode_surrogate_pair(CuTest *tc);
-static void test_bstr_parse_json_string_literal_invalid_unicode(CuTest *tc);
-static void test_bstr_parse_json_string_literal_missing_quotes(CuTest *tc);
-static void test_bstr_parse_json_string_literal_raw_utf8(CuTest *tc);
 static void test_bstr_skip_backward_while(CuTest *tc);
 static void test_bstr_parse_unsigned_long_base10(CuTest *tc);
 static void test_bstr_parse_unsigned_long_base16(CuTest *tc);
@@ -55,11 +45,23 @@ static void test_bstr_parse_json_number_multi_digit_int(CuTest *tc);
 static void test_bstr_parse_json_number_negative_int(CuTest *tc);
 static void test_bstr_lstrip(CuTest *tc);
 static void test_bstr_rstrip(CuTest *tc);
+static void test_bstr_parse_double(CuTest *tc);
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
+static void test_bstr_make_cstr(CuTest *tc);
+static void test_bstr_make_cstr_with_padding(CuTest *tc);
+static void test_bstr_parse_json_string_literal_invalid(CuTest *tc);
+static void test_bstr_parse_json_string_literal_all_short_escapes(CuTest *tc);
+static void test_bstr_parse_json_string_literal_stops_after_closing_quote(CuTest *tc);
+static void test_bstr_parse_json_string_literal_unicode_bmp(CuTest *tc);
+static void test_bstr_parse_json_string_literal_unicode_surrogate_pair(CuTest *tc);
+static void test_bstr_parse_json_string_literal_invalid_unicode(CuTest *tc);
+static void test_bstr_parse_json_string_literal_missing_quotes(CuTest *tc);
+static void test_bstr_parse_json_string_literal_raw_utf8(CuTest *tc);
 static void test_bstr_parse_json_string_literal_empty(CuTest *tc);
 static void test_bstr_parse_json_string_literal_ascii(CuTest *tc);
 static void test_bstr_parse_json_string_literal_escapeChars(CuTest *tc);
 static void test_bstr_parse_json_string_literal_utf8_edge_cases(CuTest *tc);
-static void test_bstr_parse_double(CuTest *tc);
+#endif
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -80,8 +82,6 @@ CuSuite *testsuite_bstr(void)
 {
   CuSuite *suite = CuSuiteNew();
 
-  SUITE_ADD_TEST(suite, test_bstr_make_cstr);
-  SUITE_ADD_TEST(suite, test_bstr_make_cstr_with_padding);
   SUITE_ADD_TEST(suite, test_bstr_find_byte);
   SUITE_ADD_TEST(suite, test_bstr_strlen);
   SUITE_ADD_TEST(suite, test_bstr_match_pair);
@@ -89,14 +89,6 @@ CuSuite *testsuite_bstr(void)
   SUITE_ADD_TEST(suite, test_bstr_parse_long);
   SUITE_ADD_TEST(suite, test_bstr_find_line_feed_and_strip);
   SUITE_ADD_TEST(suite, test_bstr_predicates);
-  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_invalid);
-  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_all_short_escapes);
-  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_stops_after_closing_quote);
-  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_unicode_bmp);
-  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_unicode_surrogate_pair);
-  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_invalid_unicode);
-  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_missing_quotes);
-  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_raw_utf8);
   SUITE_ADD_TEST(suite, test_bstr_skip_backward_while);
   SUITE_ADD_TEST(suite, test_bstr_parse_unsigned_long_base10);
   SUITE_ADD_TEST(suite, test_bstr_parse_unsigned_long_base16);
@@ -107,11 +99,23 @@ CuSuite *testsuite_bstr(void)
   SUITE_ADD_TEST(suite, test_bstr_parse_json_number_negative_int);
   SUITE_ADD_TEST(suite, test_bstr_lstrip);
   SUITE_ADD_TEST(suite, test_bstr_rstrip);
+  SUITE_ADD_TEST(suite, test_bstr_parse_double);
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
+  SUITE_ADD_TEST(suite, test_bstr_make_cstr);
+  SUITE_ADD_TEST(suite, test_bstr_make_cstr_with_padding);
+  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_invalid);
+  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_all_short_escapes);
+  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_stops_after_closing_quote);
+  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_unicode_bmp);
+  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_unicode_surrogate_pair);
+  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_invalid_unicode);
+  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_missing_quotes);
+  SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_raw_utf8);
   SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_empty);
   SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_ascii);
   SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_escapeChars);
   SUITE_ADD_TEST(suite, test_bstr_parse_json_string_literal_utf8_edge_cases);
-  SUITE_ADD_TEST(suite, test_bstr_parse_double);
+#endif
 
 
   return suite;
@@ -120,6 +124,7 @@ CuSuite *testsuite_bstr(void)
 // LOCAL FUNCTIONS
 //////////////////////////////////////////////////////////////////////////////
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 static void test_bstr_make_cstr(CuTest *tc)
 {
   const uint8_t data[] = {'h', 'e', 'l', 'l', 'o'};
@@ -153,6 +158,7 @@ static void test_bstr_make_cstr_with_padding(CuTest *tc)
   CuAssertPtrEquals(tc, NULL, bstr_make_cstr_with_padding(NULL, data + sizeof(data), 1, 1));
   CuAssertPtrEquals(tc, NULL, bstr_make_cstr_with_padding(data, NULL, 1, 1));
 }
+#endif
 
 static void test_bstr_find_byte(CuTest *tc)
 {
@@ -293,6 +299,7 @@ static void test_bstr_predicates(CuTest *tc)
   CuAssertFalse(tc, bstr_pred_is_control_char(' '));
 }
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 static void test_bstr_parse_json_string_literal_invalid(CuTest *tc)
 {
   const char invalid_escape[] = "\"bad\\q\"";
@@ -490,6 +497,7 @@ static void test_bstr_parse_json_string_literal_raw_utf8(CuTest *tc)
   CuAssertUIntEquals(tc, BSTR_INVALID_CHARACTER_ERROR, bstr_context_last_error(&ctx));
   adt_str_delete(str);
 }
+#endif
 
 static void test_bstr_skip_backward_while(CuTest *tc)
 {
@@ -799,6 +807,7 @@ static void test_bstr_rstrip(CuTest *tc)
   CuAssertConstPtrEquals(tc, end - 3, result);
 }
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 static void test_bstr_parse_json_string_literal_empty(CuTest *tc)
 {
   const char *test = "\"\"";
@@ -868,6 +877,7 @@ static void test_bstr_parse_json_string_literal_escapeChars(CuTest *tc)
   CuAssertStrEquals(tc, "Hello\r\nWorld\f", adt_str_cstr(str));
   adt_str_delete(str);
 }
+#endif
 
 static void test_bstr_parse_double(CuTest *tc)
 {
@@ -928,6 +938,7 @@ static void test_bstr_parse_double(CuTest *tc)
   CuAssertDblEquals(tc, -100.123, value, delta);
 }
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 static void test_bstr_parse_json_string_literal_utf8_edge_cases(CuTest *tc)
 {
   bstr_context_t ctx;
@@ -990,3 +1001,4 @@ static void test_bstr_parse_json_string_literal_utf8_edge_cases(CuTest *tc)
     adt_str_delete(str);
   }
 }
+#endif

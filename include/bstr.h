@@ -14,7 +14,9 @@
 //////////////////////////////////////////////////////////////////////////////
 // INCLUDES
 //////////////////////////////////////////////////////////////////////////////
-#include "adt_str.h"
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
+# include "adt_str.h"
+#endif
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -67,6 +69,7 @@ void bstr_context_create(bstr_context_t *self);
  */
 void bstr_context_destroy(bstr_context_t *self);
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 /**
  * \brief Allocates and initializes a bounded-string context.
  *
@@ -81,6 +84,7 @@ bstr_context_t *bstr_context_new(void);
  * \param self Context created by bstr_context_new(). May be NULL.
  */
 void bstr_context_delete(bstr_context_t *self);
+#endif
 
 /**
  * \brief Returns the last error stored in a bounded-string context.
@@ -97,6 +101,7 @@ bstr_error_t bstr_context_last_error(bstr_context_t *ctx);
  */
 void bstr_context_clear_error(bstr_context_t *ctx);
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 /**
  * \brief Copies a bounded string into a newly allocated C string.
  *
@@ -122,6 +127,7 @@ char *bstr_make_cstr(const uint8_t *begin, const uint8_t *end);
  */
 char *bstr_make_cstr_with_padding(
   const uint8_t *begin, const uint8_t *end, uint16_t padding_left, uint16_t padding_right);
+#endif
 
 /**
  * \brief Finds the first occurrence of a byte in a bounded range.
@@ -260,6 +266,7 @@ const uint8_t *bstr_parse_unsigned_long_long(
 const uint8_t *bstr_parse_json_number(
   bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, bstr_number_t *number);
 
+#if (!defined(BSTR_NO_HEAP) || (BSTR_NO_HEAP == 0))
 /**
  * \brief Parses and decodes an RFC 8259 JSON string literal.
  *
@@ -275,6 +282,7 @@ const uint8_t *bstr_parse_json_number(
  */
 const uint8_t *bstr_parse_json_string_literal(
   bstr_context_t *ctx, const uint8_t *begin, const uint8_t *end, adt_str_t *str);
+#endif
 
 /**
  * \brief Finds the first line-feed byte in a bounded range.

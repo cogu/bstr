@@ -28,6 +28,8 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     option(BSTR_ENABLE_CLANG_TIDY "Enable clang-tidy static analysis" OFF)
 endif()
 
+option(BSTR_NO_HEAP "Disable heap memory allocation (zero-heap mode)" OFF)
+
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME AND BSTR_ENABLE_CLANG_TIDY AND NOT CMAKE_C_CLANG_TIDY)
     set(_bstr_tidy_candidates)
     if(BSTR_CLANG_VERSION)
@@ -76,13 +78,18 @@ set (BSTR_SOURCE_LIST
 
 add_library(bstr ${BSTR_HEADER_LIST} ${BSTR_SOURCE_LIST})
 
-target_link_libraries(bstr PUBLIC adt)
+if(BSTR_NO_HEAP)
+    message(STATUS "BSTR_NO_HEAP=1")
+    target_compile_definitions(bstr PUBLIC BSTR_NO_HEAP=1)
+else()
+    target_link_libraries(bstr PUBLIC adt)
+endif()
 target_include_directories(bstr PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 ###
 
 ### Executable bstr_unit
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
-    if(NOT TARGET adt)
+    if(NOT BSTR_NO_HEAP AND NOT TARGET adt)
         if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../adt/CMakeLists.txt")
             add_subdirectory(../adt ${CMAKE_CURRENT_BINARY_DIR}/adt)
         else()
@@ -90,18 +97,22 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
         endif()
     endif()
 
-    if(NOT TARGET cutil)
-        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../cutil/CMakeLists.txt")
-            add_subdirectory(../cutil ${CMAKE_CURRENT_BINARY_DIR}/cutil)
-        else()
-            message(FATAL_ERROR "cutil repository not found at ../cutil")
-        endif()
-    endif()
-
     if(UNIT_TEST)
+        if(NOT TARGET cutest)
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../cutil/CMakeLists.txt")
+                add_subdirectory(../cutil ${CMAKE_CURRENT_BINARY_DIR}/cutil EXCLUDE_FROM_ALL)
+            else()
+                message(FATAL_ERROR "cutil repository not found at ../cutil")
+            endif()
+        endif()
+
         set (BSTR_TEST_SUITE_LIST test/testsuite_bstr.c)
         add_executable(bstr_unit test/test_main.c ${BSTR_TEST_SUITE_LIST})
-        target_link_libraries(bstr_unit PRIVATE adt bstr cutest)
+        if(BSTR_NO_HEAP)
+            target_link_libraries(bstr_unit PRIVATE bstr cutest)
+        else()
+            target_link_libraries(bstr_unit PRIVATE adt bstr cutest)
+        endif()
         target_include_directories(bstr_unit PRIVATE
                                 "${PROJECT_BINARY_DIR}"
                                 "${CMAKE_CURRENT_SOURCE_DIR}/include"
