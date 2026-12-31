@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 
-project(bstr LANGUAGES C VERSION 0.3.1)
+project(bstr LANGUAGES C VERSION 0.3.2)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
